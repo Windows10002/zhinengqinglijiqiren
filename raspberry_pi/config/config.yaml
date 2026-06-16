@@ -1,0 +1,81 @@
+# 智能清理机器人 - 树莓派软件端配置
+# 运行目录: raspberry_pi/
+
+system:
+  name: "智能清理机器人 Agent"
+  version: "1.0.0"
+  loop_interval_sec: 2.0
+  simulation_mode: true  # 无硬件时使用模拟模式
+
+# 感知层
+perception:
+  camera:
+    device_id: 0
+    width: 640
+    height: 480
+    fps: 15
+  yolo:
+    model_path: "models/yolov8n.pt"
+    confidence: 0.45
+    iou: 0.5
+    target_classes:
+      - bottle
+      - cup
+      - plastic
+      - trash
+  sensors:
+    i2c_bus: 1
+    turbidity_pin: 0  # ADS1115 通道
+    ph_pin: 1
+    temperature_pin: 2
+    sample_interval_sec: 1.0
+    # 水质阈值
+    turbidity_warning: 50.0   # NTU
+    turbidity_critical: 100.0
+    ph_min: 6.5
+    ph_max: 8.5
+    temp_min: 5.0
+    temp_max: 35.0
+
+# 决策层
+decision:
+  llm:
+    model_path: "models/llama-2-7b-chat.Q4_K_M.gguf"
+    n_ctx: 2048
+    n_threads: 4
+    temperature: 0.3
+    max_tokens: 512
+    # LLM 不可用时启用规则引擎回退
+    fallback_to_rules: true
+  priority:
+    # 垃圾清理优先级权重
+    weights:
+      confidence: 0.3
+      size: 0.25
+      distance: 0.25
+      water_quality: 0.2
+  path:
+    grid_size: 20
+    max_waypoints: 10
+    arm_reach_cm: 30.0
+
+# 执行层（下位机: STM32H747IGT6）
+execution:
+  mcu: "STM32H747IGT6"
+  serial:
+    port: "/dev/ttyAMA0"   # 树莓派 GPIO UART → STM32 USART3; Windows 模拟: COM3
+    baudrate: 115200
+    timeout: 1.0
+  servo:
+    num_joints: 4
+    min_angle: 0
+    max_angle: 180
+    default_speed: 50
+  retry:
+    max_attempts: 3
+    backoff_sec: 1.0
+    backoff_multiplier: 2.0
+
+logging:
+  level: INFO
+  file: "logs/agent.log"

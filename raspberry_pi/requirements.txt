@@ -1,0 +1,16 @@
+# 核心依赖
+numpy>=1.24.0
+opencv-python>=4.8.0
+PyYAML>=6.0
+pyserial>=3.5
+
+# YOLO 目标检测 (树莓派可用 yolov8n)
+ultralytics>=8.0.0
+
+# 轻量化 LLM 推理 (树莓派端)
+llama-cpp-python>=0.2.0
+
+# 树莓派硬件 (可选，非 Pi 环境可跳过)
+# RPi.GPIO>=0.7.1
+# smbus2>=0.4.3
+# adafruit-circuitpython-ads1x15>=2.2.0
